@@ -1,0 +1,838 @@
+         }<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sayı Bilgi Yarışması</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #7e22ce 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Arka plan animasyonu */
+        body::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: moveBackground 20s linear infinite;
+        }
+
+        @keyframes moveBackground {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+
+        .game-container {
+            position: relative;
+            z-index: 10;
+            width: 95%;
+            max-width: 1400px;
+            padding: 10px;
+            margin: 0 auto;
+        }
+
+        /* Setup Ekranı */
+        .setup-screen {
+            background: #0773ff;
+            backdrop-filter: blur(20px);
+            border-radius: 30px;
+            padding: 40px 20px;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            text-align: center;
+        }
+
+        .setup-title {
+            font-size: 3.5rem;
+            font-weight: 900;
+            color: white;
+            margin-bottom: 10px;
+            text-shadow: 0 0 30px rgba(255, 255, 255, 0.3);
+            letter-spacing: 2px;
+        }
+
+        .setup-subtitle {
+            font-size: 1.3rem;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 50px;
+        }
+
+        .team-setup {
+            display: flex;
+            gap: 40px;
+            margin-bottom: 40px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .team-box {
+            flex: 1;
+            min-width: 280px;
+            max-width: 400px;
+            padding: 30px;
+            border-radius: 20px;
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.3), rgba(37, 99, 235, 0.3));
+            border: 2px solid rgba(59, 130, 246, 0.5);
+        }
+
+        .team-box.team-b {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.3), rgba(220, 38, 38, 0.3));
+            border: 2px solid rgba(239, 68, 68, 0.5);
+        }
+
+        .team-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            justify-content: center;
+        }
+
+        .team-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #3b82f6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .team-box.team-b .team-icon {
+            background: #ef4444;
+        }
+
+        .team-title {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: white;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            color: white;
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 15px;
+            border-radius: 12px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: white;
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .start-btn {
+            padding: 20px 60px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white;
+            background: #f8b1ed;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 10px 30px rgba(248, 177, 237, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .start-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(248, 177, 237, 0.6);
+            background: #f59ce6;
+        }
+
+        /* Oyun Ekranı */
+        .game-screen {
+            display: none;
+            width: 100%;
+            height: 100vh;
+        }
+
+        .split-screen {
+            display: flex;
+            width: 100%;
+            height: 100vh;
+        }
+
+        .team-side {
+            flex: 1;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .team-side.team-a {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            border-right: 3px solid white;
+        }
+
+        .team-side.team-b {
+            background: linear-gradient(135deg, #7e22ce 0%, #a855f7 100%);
+        }
+
+        .team-header-split {
+            text-align: center;
+            margin-bottom: 15px;
+            color: white;
+        }
+
+        .team-score-card {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 15px 25px;
+            border-radius: 15px;
+            text-align: center;
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            margin-bottom: 15px;
+        }
+
+        .team-score-card h3 {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 5px;
+        }
+
+        .team-score-card .score {
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: white;
+        }
+
+        .question-info {
+            text-align: center;
+            color: white;
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .team-question-area {
+            background: #ffd73a;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.5);
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .team-word-display {
+            background: white;
+            border-radius: 15px;
+            padding: 25px 20px;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .team-word-text {
+            font-size: 2rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #ff6b6b, #4ecdc4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1.2;
+        }
+
+        .team-answers-area {
+            background: #ffd73a;
+            border-radius: 15px;
+            padding: 15px;
+            border: 3px solid rgba(255, 255, 255, 0.5);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .team-answer-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .answer-btn {
+            padding: 18px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: white;
+            background: #7d0787;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 12px rgba(125, 7, 135, 0.3);
+        }
+
+        .answer-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(125, 7, 135, 0.5);
+            background: #9a0a9f;
+        }
+
+        .answer-btn.correct {
+            background: linear-gradient(135deg, #10b981, #059669);
+            animation: correctPulse 0.5s;
+        }
+
+        .answer-btn.wrong {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            animation: wrongShake 0.5s;
+        }
+
+        @keyframes correctPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        @keyframes wrongShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .continue-btn {
+            padding: 20px 50px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: white;
+            background: linear-gradient(135deg, #10b981, #059669);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 10px 30px rgba(16, 185, 129, 0.4);
+            display: none;
+            margin: 30px auto 0;
+            text-transform: uppercase;
+        }
+
+        .continue-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(16, 185, 129, 0.6);
+        }
+
+        /* Sonuç Ekranı */
+        .result-screen {
+            display: none;
+            background: rgba(30, 41, 59, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 30px;
+            padding: 60px 40px;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+        }
+
+        .result-title {
+            font-size: 3rem;
+            font-weight: 900;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .winner-announcement {
+            font-size: 4rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 30px;
+            animation: winnerGlow 2s infinite;
+        }
+
+        @keyframes winnerGlow {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .final-scores {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+            margin-bottom: 40px;
+        }
+
+        .restart-btn {
+            padding: 20px 60px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white;
+            background: linear-gradient(135deg, #8b5cf6, #6366f1);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 10px 30px rgba(139, 92, 246, 0.4);
+            text-transform: uppercase;
+        }
+
+        .restart-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(139, 92, 246, 0.6);
+        }
+
+        @media (max-width: 768px) {
+            .team-setup, .answers-grid, .final-scores {
+                flex-direction: column;
+                grid-template-columns: 1fr;
+            }
+            
+            .setup-title {
+                font-size: 2rem;
+            }
+            
+            .question-text {
+                font-size: 1.3rem;
+            }
+            
+            .number-display {
+                padding: 20px;
+                min-height: 80px;
+            }
+            
+            .number-display .number-text {
+                font-size: 1.8rem;
+            }
+            
+            .question-area {
+                padding: 25px 15px;
+            }
+            
+            .game-container {
+                padding: 10px;
+            }
+            
+            .score-board {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .answer-btn {
+                padding: 20px;
+                font-size: 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <!-- Setup Ekranı -->
+        <div class="setup-screen" id="setupScreen">
+            <h1 class="setup-title">💡 BİLGİ YARIŞMASI! 🎯</h1>
+            <p class="setup-subtitle">Kelime öğrenme yarışmasına hazır mısınız?</p>
+            
+            <div style="text-align: center; margin: 40px 0;">
+                <div style="display: inline-block; padding: 30px 50px; background: #ffd73a; border-radius: 20px; margin: 0 20px; border: 3px solid rgba(255, 255, 255, 0.5);">
+                    <div style="font-size: 3rem; margin-bottom: 10px;">👥</div>
+                    <div style="font-size: 1.5rem; color: #333; font-weight: bold;">2 Takım</div>
+                    <div style="color: #555; margin-top: 5px;">Takım A vs Takım B</div>
+                </div>
+                
+                <div style="display: inline-block; padding: 30px 50px; background: #ffd73a; border-radius: 20px; margin: 0 20px; border: 3px solid rgba(255, 255, 255, 0.5);">
+                    <div style="font-size: 3rem; margin-bottom: 10px;">📝</div>
+                    <div style="font-size: 1.5rem; color: #333; font-weight: bold;">20 Soru</div>
+                    <div style="color: #555; margin-top: 5px;">Rastgele kelimeler</div>
+                </div>
+            </div>
+
+            <button class="start-btn" onclick="startGame()">🚀 OYUNA BAŞLA</button>
+        </div>
+
+        <!-- Oyun Ekranı -->
+        <div class="game-screen" id="gameScreen">
+            <div class="split-screen">
+                <!-- Takım A Tarafı -->
+                <div class="team-side team-a">
+                    <div class="team-header-split">
+                        <div class="team-score-card">
+                            <h3>Takım A</h3>
+                            <div class="score" id="scoreA_split">0</div>
+                        </div>
+                        <div class="question-info">
+                            Soru <span id="questionNumA">1</span> / 20
+                        </div>
+                    </div>
+
+                    <div class="team-question-area">
+                        <div class="team-word-display">
+                            <div class="team-word-text" id="wordA">kelime</div>
+                        </div>
+                    </div>
+
+                    <div class="team-answers-area">
+                        <div class="team-answer-grid" id="answersA">
+                            <!-- Butonlar buraya gelecek -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Takım B Tarafı -->
+                <div class="team-side team-b">
+                    <div class="team-header-split">
+                        <div class="team-score-card">
+                            <h3>Takım B</h3>
+                            <div class="score" id="scoreB_split">0</div>
+                        </div>
+                        <div class="question-info">
+                            Soru <span id="questionNumB">1</span> / 20
+                        </div>
+                    </div>
+
+                    <div class="team-question-area">
+                        <div class="team-word-display">
+                            <div class="team-word-text" id="wordB">kelime</div>
+                        </div>
+                    </div>
+
+                    <div class="team-answers-area">
+                        <div class="team-answer-grid" id="answersB">
+                            <!-- Butonlar buraya gelecek -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sonuç Ekranı -->
+        <div class="result-screen" id="resultScreen">
+            <h1 class="result-title">🏆 OYUN BİTTİ! 🏆</h1>
+            <div class="winner-announcement" id="winnerText">Takım A Kazandı!</div>
+            
+            <div class="final-scores">
+                <div class="score-card">
+                    <div class="score-name">Takım A</div>
+                    <div class="score-value" id="finalScoreA">0</div>
+                </div>
+
+                <div class="score-card team-b">
+                    <div class="score-name">Takım B</div>
+                    <div class="score-value" id="finalScoreB">0</div>
+                </div>
+            </div>
+
+            <button class="restart-btn" onclick="restartGame()">🔄 YENİDEN BAŞLA</button>
+        </div>
+    </div>
+
+    <script>
+        const vocabulary = {
+           
+            'friendship': { english: 'Friendship', turkish: 'Arkadaşlık' },
+'friend': { english: 'Friend', turkish: 'Arkadaş' },
+'close_friend': { english: 'Close friend', turkish: 'Yakın arkadaş' },
+'best_friend': { english: 'Best friend', turkish: 'En iyi arkadaş' },
+'true_friend': { english: 'True friend', turkish: 'Doğru arkadaş' },
+'buddy': { english: 'Buddy', turkish: 'Kanka' },
+'mate': { english: 'Mate', turkish: 'Arkadaş, dost' },
+'helpmate': { english: 'Helpmate', turkish: 'Can yoldaşı, arkadaş' },
+'friendly_relation': { english: 'Friendly relation', turkish: 'Arkadaşça ilişki' },
+'relationship': { english: 'Relationship', turkish: 'İlişki' },
+'family': { english: 'Family', turkish: 'Aile' },
+'introduce': { english: 'Introduce', turkish: 'Tanıtmak, tanıştırmak' },
+'mail_friends': { english: 'Mail friends', turkish: 'Arkadaşlara e-posta göndermek' },
+'text': { english: 'Text', turkish: 'Mesaj yazmak/atmak, mesajlaşmak' },
+'support': { english: 'Support', turkish: 'Destek olmak' },
+'back_up': { english: 'Back up', turkish: 'Destek olmak, arka çıkmak' },
+'offer': { english: 'Offer', turkish: 'Teklif etmek, önermek, sunmak' },
+'give_advice': { english: 'Give advice', turkish: 'Tavsiye/Öğüt vermek' },
+'trust': { english: 'Trust', turkish: 'Güvenmek' },
+'count_on': { english: 'Count on', turkish: 'Güvenmek' },
+'rely_on': { english: 'Rely on', turkish: 'Güvenmek' },
+'reliable': { english: 'Reliable', turkish: 'Güvenilir' },
+'trustful': { english: 'Trustful', turkish: 'Güvenilir' },
+'honest': { english: 'Honest', turkish: 'Dürüst' },
+'dishonesty': { english: 'Dishonesty', turkish: 'Sahtekarlık' },
+'lie': { english: 'Lie', turkish: 'Yalan söylemek' },
+'take_things_seriously': { english: 'Take things seriously', turkish: 'Bir şeyleri ciddiye almak' },
+'come_over': { english: 'Come over', turkish: 'Ziyaret etmek, gelişigüzel uğramak' },
+'prefer': { english: 'Prefer', turkish: 'Tercih etmek' },
+'promise': { english: 'Promise', turkish: 'Söz vermek' },
+'break_a_promise': { english: 'Break a promise', turkish: 'Sözünü tutmamak' },
+'share_a_secret': { english: 'Share a secret', turkish: 'Sır paylaşmak' },
+'get_on_well_with': { english: 'Get on well with', turkish: 'İyi geçinmek' },
+'visit': { english: 'Visit', turkish: 'Ziyaret etmek' },
+'choose': { english: 'Choose', turkish: 'Seçmek' },
+'join': { english: 'Join', turkish: 'Katılmak' },
+'accept': { english: 'Accept', turkish: 'Kabul etmek' },
+'refuse': { english: 'Refuse', turkish: 'Reddetmek' },
+'invite': { english: 'Invite', turkish: 'Davet etmek' },
+'invitation': { english: 'Invitation', turkish: 'Davet' },
+'prepare': { english: 'Prepare', turkish: 'Hazırlamak' },
+'snacks': { english: 'Snacks', turkish: 'Atıştırmalıklar' },
+'guest': { english: 'Guest', turkish: 'Misafir' },
+'homework': { english: 'Homework', turkish: 'Ev ödevi' },
+'concert': { english: 'Concert', turkish: 'Konser' },
+'neighbour': { english: 'Neighbour', turkish: 'Komşu' },
+'museum': { english: 'Museum', turkish: 'Müze' },
+'city_hall': { english: 'City hall', turkish: 'Belediye binası' },
+'excuse': { english: 'Excuse', turkish: 'Bahane, Mazeret' },
+'dictionary': { english: 'Dictionary', turkish: 'Sözlük' },
+'different': { english: 'Different', turkish: 'Farklı' },
+'same': { english: 'Same', turkish: 'Aynı' },
+'like': { english: 'Like', turkish: 'Benzer' },
+'boring': { english: 'Boring', turkish: 'Sıkıcı' },
+'crazy': { english: 'Crazy', turkish: 'Çılgın' },
+'thrilling': { english: 'Thrilling', turkish: 'Heyecan verici, nefes kesici' },
+'busy': { english: 'Busy', turkish: 'Meşgul' },
+'spend_time': { english: 'Spend time', turkish: 'Vakit harcamak, zaman geçirmek' },
+'survive': { english: 'Survive', turkish: 'Hayatta kalmak' },
+'remain_unconditional': { english: 'Remain unconditional', turkish: 'Koşulsuz kalmak' },
+'combination': { english: 'Combination', turkish: 'Kombinasyon, birleştirme' },
+'loyalty': { english: 'Loyalty', turkish: 'Sadakat, bağlılık' },
+'respect': { english: 'Respect', turkish: 'Saygı duymak' },
+'mutual_respect': { english: 'Mutual respect', turkish: 'Karşılıklı saygı' },
+'similar_interests': { english: 'Similar interests', turkish: 'Benzer ilgi alanları' },
+'patience': { english: 'Patience', turkish: 'Sabır' },
+'experience': { english: 'Experience', turkish: 'Deneyim, tecrübe' },
+'hobby': { english: 'Hobby', turkish: 'Hobi, sevilen şey' },
+'occur': { english: 'Occur', turkish: 'Meydana gelmek' },
+'definition': { english: 'Definition', turkish: 'Tanım' },
+'talk': { english: 'Talk', turkish: 'Konuşmak' },
+'easily': { english: 'Easily', turkish: 'Kolayca' },
+'understand': { english: 'Understand', turkish: 'Anlamak' },
+'feeling': { english: 'Feeling', turkish: 'His, duygu' },
+'feel_alone': { english: 'Feel alone', turkish: 'Yalnız hissetmek' },
+'priceless_treasure': { english: 'Priceless treasure', turkish: 'Paha biçilmez hazine' },
+'individual': { english: 'Individual', turkish: 'Bireysel' },
+'apologize': { english: 'Apologize', turkish: 'Özür dilemek' },
+'attend': { english: 'Attend', turkish: 'Katılmak' },
+'give_reason': { english: 'Give reason', turkish: 'Neden göstermek' },
+'response': { english: 'Response', turkish: 'Cevap' },
+'letter': { english: 'Letter', turkish: 'Mektup' },
+'cool': { english: 'Cool', turkish: 'Havalı, çok iyi, modaya uygun' },
+'stuffed': { english: 'Stuffed', turkish: 'Çok doymuş, tıkanmış' },
+'laid_back': { english: 'Laid-back', turkish: 'Rahat, sakin' },
+'occupied': { english: 'Occupied', turkish: 'Meşgul, dolu' },
+'strong_bond': { english: 'Strong bond', turkish: 'Güçlü bağ' },
+'outgoing': { english: 'Outgoing', turkish: 'Dışa dönük' },
+'punctual': { english: 'Punctual', turkish: 'Dakik' },
+'hurry': { english: 'Hurry', turkish: 'Telaş, acele' },
+'be_interested_in': { english: 'Be interested in', turkish: 'İlgili olmak' },
+'decide': { english: 'Decide', turkish: 'Karar vermek' },
+'personality': { english: 'Personality', turkish: 'Kişilik' },
+'share_toys': { english: 'Share toys', turkish: 'Oyuncakları paylaşmak' },
+'go_to_the_cinema': { english: 'Go to the cinema', turkish: 'Sinemaya gitmek' },
+'movie_night': { english: 'Movie night', turkish: 'Film gecesi' },
+'give_a_party': { english: 'Give a party', turkish: 'Parti vermek' },
+'play_computer_games': { english: 'Play computer games', turkish: 'Bilgisayar oyunları oynamak' },
+'catch_fish': { english: 'Catch fish', turkish: 'Balık yakalamak/tutmak' },
+'go_hiking': { english: 'Go hiking', turkish: 'Doğada yürüyüşe çıkmak' },
+'go_for_a_walk': { english: 'Go for a walk', turkish: 'Yürüyüşe çıkmak' }
+        
+        };
+
+        let selectedQuestions = [];
+        let teamAOrder = [];
+        let teamBOrder = [];
+
+        let gameState = {
+            teamACount: 2,
+            teamBCount: 2,
+            totalQuestions: 20,
+            currentQuestionA: 1,
+            currentQuestionB: 1,
+            scoreA: 0,
+            scoreB: 0,
+            teamAFinished: false,
+            teamBFinished: false
+        };
+
+        function startGame() {
+            // Sabit değerler
+            gameState.teamACount = 2;
+            gameState.teamBCount = 2;
+            gameState.totalQuestions = 20;
+            gameState.currentQuestionA = 1;
+            gameState.currentQuestionB = 1;
+            gameState.scoreA = 0;
+            gameState.scoreB = 0;
+            gameState.teamAFinished = false;
+            gameState.teamBFinished = false;
+
+            // Rastgele 20 soru seç
+            const allWords = Object.keys(vocabulary);
+            selectedQuestions = allWords
+                .sort(() => Math.random() - 0.5)
+                .slice(0, 20);
+
+            // Her takım için farklı sıra oluştur
+            teamAOrder = [...selectedQuestions].sort(() => Math.random() - 0.5);
+            teamBOrder = [...selectedQuestions].sort(() => Math.random() - 0.5);
+
+            console.log('Takım A sırası:', teamAOrder);
+            console.log('Takım B sırası:', teamBOrder);
+
+            document.getElementById('setupScreen').style.display = 'none';
+            document.getElementById('gameScreen').style.display = 'block';
+
+            loadQuestionForTeam('A');
+            loadQuestionForTeam('B');
+        }
+
+        function loadQuestionForTeam(team) {
+            const isTeamA = team === 'A';
+            const currentQ = isTeamA ? gameState.currentQuestionA : gameState.currentQuestionB;
+            const questionOrder = isTeamA ? teamAOrder : teamBOrder;
+            
+            if (currentQ > 20) return;
+
+            const wordKey = questionOrder[currentQ - 1];
+            const correctAnswer = vocabulary[wordKey].english;
+
+            // Kelimeyi göster
+            document.getElementById(isTeamA ? 'wordA' : 'wordB').textContent = vocabulary[wordKey].turkish;
+            document.getElementById(isTeamA ? 'questionNumA' : 'questionNumB').textContent = currentQ;
+
+            // Yanlış cevaplar oluştur
+            const allWords = Object.keys(vocabulary);
+            const wrongAnswers = allWords
+                .filter(key => key !== wordKey)
+                .sort(() => Math.random() - 0.5)
+                .slice(0, 3)
+                .map(key => vocabulary[key].english);
+
+            // Cevapları karıştır
+            const allAnswers = [correctAnswer, ...wrongAnswers].sort(() => Math.random() - 0.5);
+
+            // Butonları oluştur
+            createTeamButtons(isTeamA ? 'answersA' : 'answersB', allAnswers, correctAnswer, team);
+        }
+
+        function createTeamButtons(containerId, answers, correctAnswer, team) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+
+            answers.forEach(answer => {
+                const btn = document.createElement('button');
+                btn.className = 'answer-btn';
+                btn.textContent = answer.charAt(0).toUpperCase() + answer.slice(1);
+                btn.onclick = () => handleAnswer(team, answer, correctAnswer, btn, containerId);
+                container.appendChild(btn);
+            });
+        }
+
+        function handleAnswer(team, selectedAnswer, correctAnswer, button, containerId) {
+            const isCorrect = selectedAnswer === correctAnswer;
+            const isTeamA = team === 'A';
+
+            // Buton rengini değiştir
+            if (isCorrect) {
+                button.classList.add('correct');
+                if (isTeamA) {
+                    gameState.scoreA += 100;
+                    document.getElementById('scoreA_split').textContent = gameState.scoreA;
+                } else {
+                    gameState.scoreB += 100;
+                    document.getElementById('scoreB_split').textContent = gameState.scoreB;
+                }
+            } else {
+                button.classList.add('wrong');
+            }
+
+            // Tüm butonları devre dışı bırak
+            const container = document.getElementById(containerId);
+            const buttons = container.querySelectorAll('.answer-btn');
+            buttons.forEach(btn => {
+                btn.style.pointerEvents = 'none';
+                if (btn.textContent.toLowerCase() === correctAnswer) {
+                    btn.classList.add('correct');
+                }
+            });
+
+            // 1.5 saniye sonra sonraki soruya geç
+            setTimeout(() => {
+                if (isTeamA) {
+                    gameState.currentQuestionA++;
+                    if (gameState.currentQuestionA <= 20) {
+                        loadQuestionForTeam('A');
+                    } else {
+                        gameState.teamAFinished = true;
+                        checkGameEnd();
+                    }
+                } else {
+                    gameState.currentQuestionB++;
+                    if (gameState.currentQuestionB <= 20) {
+                        loadQuestionForTeam('B');
+                    } else {
+                        gameState.teamBFinished = true;
+                        checkGameEnd();
+                    }
+                }
+            }, 1500);
+        }
+
+        function checkGameEnd() {
+            if (gameState.teamAFinished && gameState.teamBFinished) {
+                setTimeout(() => {
+                    showResults();
+                }, 500);
+            }
+        }
+
+        function showResults() {
+            document.getElementById('gameScreen').style.display = 'none';
+            document.getElementById('resultScreen').style.display = 'block';
+
+            document.getElementById('finalScoreA').textContent = gameState.scoreA;
+            document.getElementById('finalScoreB').textContent = gameState.scoreB;
+
+            let winnerText = '';
+            if (gameState.scoreA > gameState.scoreB) {
+                winnerText = '🏆 Takım A Kazandı! 🏆';
+            } else if (gameState.scoreB > gameState.scoreA) {
+                winnerText = '🏆 Takım B Kazandı! 🏆';
+            } else {
+                winnerText = '🤝 Berabere! 🤝';
+            }
+
+            document.getElementById('winnerText').textContent = winnerText;
+        }
+
+        function restartGame() {
+            document.getElementById('resultScreen').style.display = 'none';
+            document.getElementById('setupScreen').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
